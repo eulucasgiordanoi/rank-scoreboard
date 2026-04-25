@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { loadScores, rankedTeams, ZERO_SCORES, type Scores } from "@/lib/teams";
 import mountainBg from "@/assets/mountain-bg.jpg";
 
+const cleanName = (name: string) => name.replace(/\s*\(.*?\)\s*/g, "").trim();
+
 export const Route = createFileRoute("/apresentacao")({
   component: PresentationPage,
   head: () => ({ meta: [{ title: "Apresentação — Ranking de Equipes" }] }),
@@ -208,7 +210,7 @@ function TeamStage({
             <p className={`text-xs uppercase tracking-[0.5em] mb-2 ${accent}`}>{positionLabel} · {team.points.toLocaleString("pt-BR")} pts</p>
             <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground mb-8">A equipe é</p>
             <div className="w-72 h-72 md:w-[28rem] md:h-[28rem] flex items-center justify-center animate-float-slow">
-              <img src={team.flag} alt={`Bandeira ${team.name}`} className="max-w-full max-h-full object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)]" />
+              <img src={team.flag} alt={`Bandeira ${cleanName(team.name)}`} className="max-w-full max-h-full object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)]" />
             </div>
           </div>
         )}
@@ -240,7 +242,7 @@ function PanoramaStage({ ranked }: { ranked: ReturnType<typeof rankedTeams> }) {
               <div className="w-16 h-16 flex items-center justify-center">
                 <img src={t.flag} alt="" className="max-w-full max-h-full object-contain" />
               </div>
-              <p className="font-display text-xl text-foreground">{t.name}</p>
+              <p className="font-display text-xl text-foreground">{cleanName(t.name)}</p>
               <p className="font-display text-2xl text-foreground">{t.points.toLocaleString("pt-BR")}</p>
               <div
                 className={`w-full rounded-t-2xl bg-gradient-to-b ${tone} border border-border border-b-0 flex items-start justify-center pt-4`}
@@ -270,7 +272,7 @@ function PanoramaStage({ ranked }: { ranked: ReturnType<typeof rankedTeams> }) {
               <div className="w-12 h-12 flex items-center justify-center shrink-0">
                 <img src={t.flag} alt="" className="max-w-full max-h-full object-contain" />
               </div>
-              <p className="flex-1 font-display text-xl text-foreground">{t.name}</p>
+              <p className="flex-1 font-display text-xl text-foreground">{cleanName(t.name)}</p>
               <div className="text-right">
                 <p className="font-display text-2xl text-foreground">{t.points.toLocaleString("pt-BR")}</p>
                 <p className="text-[10px] uppercase tracking-widest text-muted-foreground">pontos</p>
