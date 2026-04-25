@@ -33,10 +33,14 @@ export const Route = createRootRoute({
       { name: "description", content: "Sistema cinematográfico de ranking corporativo: pontuação, posição e equipe revelados em apresentação imersiva." },
       { name: "author", content: "Impacto Empresarial" },
       { property: "og:title", content: "Ranking de Equipes — Impacto Empresarial" },
-      { property: "og:description", content: "Apresentação imersiva do ranking de equipes com bandeiras, pontuação e posição." },
+      { property: "og:description", content: "Sistema cinematográfico de ranking corporativo: pontuação, posição e equipe revelados em apresentação imersiva." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Ranking de Equipes — Impacto Empresarial" },
+      { name: "twitter:description", content: "Sistema cinematográfico de ranking corporativo: pontuação, posição e equipe revelados em apresentação imersiva." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/2574dfe8-03bd-4cc0-bc5f-158f93394719/id-preview-04e17f58--1ba22b70-695f-44d7-8ebc-6c74d5d13169.lovable.app-1777135577426.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/2574dfe8-03bd-4cc0-bc5f-158f93394719/id-preview-04e17f58--1ba22b70-695f-44d7-8ebc-6c74d5d13169.lovable.app-1777135577426.png" },
     ],
     links: [
       {
