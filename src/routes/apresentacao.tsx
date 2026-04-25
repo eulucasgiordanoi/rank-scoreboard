@@ -210,7 +210,7 @@ function TeamStage({
             <p className={`text-xs uppercase tracking-[0.5em] mb-2 ${accent}`}>{positionLabel} · {team.points.toLocaleString("pt-BR")} pts</p>
             <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground mb-8">A equipe é</p>
             <div className="w-72 h-72 md:w-[28rem] md:h-[28rem] flex items-center justify-center animate-float-slow">
-              <img src={team.flag} alt={`Bandeira ${team.name}`} className="max-w-full max-h-full object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)]" />
+              <img src={team.flag} alt={`Bandeira ${cleanName(team.name)}`} className="max-w-full max-h-full object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)]" />
             </div>
           </div>
         )}
