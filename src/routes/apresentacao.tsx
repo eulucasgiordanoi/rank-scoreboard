@@ -219,7 +219,6 @@ function PanoramaStage({ ranked }: { ranked: ReturnType<typeof rankedTeams> }) {
     <div className="w-full max-w-6xl animate-reveal-up">
       <div className="text-center mb-16">
         <p className="text-sm uppercase tracking-[0.5em] text-primary">Pontuação</p>
-        <p className="text-muted-foreground mt-3">O cenário completo da disputa</p>
       </div>
 
       {/* Podium */}
