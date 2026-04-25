@@ -16,7 +16,8 @@ function PresentationPage() {
 
   const ranked = useMemo(() => rankedTeams(scores), [scores]);
   // Reveal order: from last place to 1st (drama).
-  const reveals = useMemo(() => [...ranked].reverse(), [ranked]);
+  // Reveal only top 3 (skip last place), from 3rd to 1st.
+  const reveals = useMemo(() => ranked.slice(0, 3).reverse(), [ranked]);
 
   const [stage, setStage] = useState<Stage>("intro");
   const [teamIdx, setTeamIdx] = useState(0); // index into reveals
@@ -216,9 +217,8 @@ function PanoramaStage({ ranked }: { ranked: ReturnType<typeof rankedTeams> }) {
   const max = Math.max(...ranked.map((r) => r.points), 1);
   return (
     <div className="w-full max-w-6xl animate-reveal-up">
-      <div className="text-center mb-12">
-        <p className="text-xs uppercase tracking-[0.5em] text-primary mb-4">Final</p>
-        <h2 className="font-display text-5xl md:text-6xl text-foreground">Panorama Geral</h2>
+      <div className="text-center mb-16">
+        <p className="text-sm uppercase tracking-[0.5em] text-primary">Pontuação</p>
         <p className="text-muted-foreground mt-3">O cenário completo da disputa</p>
       </div>
 
