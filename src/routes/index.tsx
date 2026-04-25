@@ -19,7 +19,7 @@ function Index() {
         <section className="text-center max-w-3xl mx-auto animate-reveal-up">
           <p className="text-xs uppercase tracking-[0.4em] text-primary mb-6">Edição 2026</p>
           <h1 className="font-display text-5xl md:text-7xl text-foreground leading-[1.05]">
-            Onde estratégia<br />encontra <span className="italic text-primary">excelência</span>.
+            IMPACTO EMPRESARIAL
           </h1>
           <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
             Quatro equipes. Um pódio. Acompanhe a jornada de cada bandeira, registre conquistas e revele os resultados em uma apresentação digna do palco principal.
