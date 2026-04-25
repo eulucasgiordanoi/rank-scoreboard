@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { loadScores, rankedTeams, ZERO_SCORES, type Scores } from "@/lib/teams";
 import mountainBg from "@/assets/mountain-bg.jpg";
 
+const cleanName = (name: string) => name.replace(/\s*\(.*?\)\s*/g, "").trim();
+
 export const Route = createFileRoute("/apresentacao")({
   component: PresentationPage,
   head: () => ({ meta: [{ title: "Apresentação — Ranking de Equipes" }] }),
