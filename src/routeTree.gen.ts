@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RelatorioGeralRouteImport } from './routes/relatorio-geral'
 import { Route as RankingRouteImport } from './routes/ranking'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApresentacaoRouteImport } from './routes/apresentacao'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -24,6 +25,11 @@ const RelatorioGeralRoute = RelatorioGeralRouteImport.update({
 const RankingRoute = RankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApresentacaoRoute = ApresentacaoRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/apresentacao': typeof ApresentacaoRoute
+  '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/relatorio-geral': typeof RelatorioGeralRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/apresentacao': typeof ApresentacaoRoute
+  '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/relatorio-geral': typeof RelatorioGeralRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/apresentacao': typeof ApresentacaoRoute
+  '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/relatorio-geral': typeof RelatorioGeralRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/apresentacao'
+    | '/auth'
     | '/ranking'
     | '/relatorio-geral'
     | '/relatorio/$teamId'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/apresentacao'
+    | '/auth'
     | '/ranking'
     | '/relatorio-geral'
     | '/relatorio/$teamId'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/apresentacao'
+    | '/auth'
     | '/ranking'
     | '/relatorio-geral'
     | '/relatorio/$teamId'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ApresentacaoRoute: typeof ApresentacaoRoute
+  AuthRoute: typeof AuthRoute
   RankingRoute: typeof RankingRoute
   RelatorioGeralRoute: typeof RelatorioGeralRoute
   RelatorioTeamIdRoute: typeof RelatorioTeamIdRoute
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/ranking'
       fullPath: '/ranking'
       preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apresentacao': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ApresentacaoRoute: ApresentacaoRoute,
+  AuthRoute: AuthRoute,
   RankingRoute: RankingRoute,
   RelatorioGeralRoute: RelatorioGeralRoute,
   RelatorioTeamIdRoute: RelatorioTeamIdRoute,
@@ -166,12 +187,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

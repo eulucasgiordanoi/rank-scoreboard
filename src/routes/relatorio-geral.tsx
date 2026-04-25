@@ -1,9 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import {
-  TEAMS, loadHistory, loadScores, ZERO_SCORES,
-  type History, type Scores, type TeamId,
-} from "@/lib/teams";
+import { useMemo } from "react";
+import { TEAMS, type TeamId } from "@/lib/teams";
+import { useLiveData } from "@/hooks/use-live-data";
 import { NavBar } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/relatorio-geral")({
@@ -19,15 +17,7 @@ interface ActivityRow {
 }
 
 function GeneralReportPage() {
-  const [history, setHistory] = useState<History>({
-    excelencia: [], forca: [], sucesso: [], vitoria: [],
-  });
-  const [scores, setScores] = useState<Scores>(ZERO_SCORES);
-
-  useEffect(() => {
-    setHistory(loadHistory());
-    setScores(loadScores());
-  }, []);
+  const { scores, history } = useLiveData();
 
   const rows = useMemo<ActivityRow[]>(() => {
     const map = new Map<string, ActivityRow>();
