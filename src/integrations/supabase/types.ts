@@ -14,7 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activity_log: {
+        Row: {
+          activity: string
+          created_at: string
+          created_by: string | null
+          id: string
+          points: number
+          team_id: string
+        }
+        Insert: {
+          activity: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          points: number
+          team_id: string
+        }
+        Update: {
+          activity?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          points?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "team_scores"
+            referencedColumns: ["team_id"]
+          },
+        ]
+      }
+      team_scores: {
+        Row: {
+          points: number
+          team_id: string
+          updated_at: string
+        }
+        Insert: {
+          points?: number
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          points?: number
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
