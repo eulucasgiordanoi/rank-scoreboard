@@ -1,0 +1,53 @@
+import bandeiraExcelencia from "@/assets/bandeira-excelencia.png";
+import bandeiraForca from "@/assets/bandeira-forca.png";
+import bandeiraSucesso from "@/assets/bandeira-sucesso.png";
+import bandeiraVitoria from "@/assets/bandeira-vitoria.png";
+
+export type TeamId = "excelencia" | "forca" | "sucesso" | "vitoria";
+
+export interface Team {
+  id: TeamId;
+  name: string;
+  flag: string;
+}
+
+export const TEAMS: Team[] = [
+  { id: "excelencia", name: "Excelência", flag: bandeiraExcelencia },
+  { id: "forca", name: "Força", flag: bandeiraForca },
+  { id: "sucesso", name: "Sucesso", flag: bandeiraSucesso },
+  { id: "vitoria", name: "Vitória", flag: bandeiraVitoria },
+];
+
+const STORAGE_KEY = "ranking_scores_v1";
+
+export type Scores = Record<TeamId, number>;
+
+export const ZERO_SCORES: Scores = {
+  excelencia: 0,
+  forca: 0,
+  sucesso: 0,
+  vitoria: 0,
+};
+
+export function loadScores(): Scores {
+  if (typeof window === "undefined") return { ...ZERO_SCORES };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...ZERO_SCORES };
+    const parsed = JSON.parse(raw) as Partial<Scores>;
+    return { ...ZERO_SCORES, ...parsed };
+  } catch {
+    return { ...ZERO_SCORES };
+  }
+}
+
+export function saveScores(scores: Scores) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+}
+
+export function rankedTeams(scores: Scores) {
+  return TEAMS.map((t) => ({ ...t, points: scores[t.id] })).sort(
+    (a, b) => b.points - a.points,
+  );
+}

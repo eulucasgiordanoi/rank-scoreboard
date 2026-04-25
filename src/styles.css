@@ -59,29 +59,45 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-primary-glow: var(--primary-glow);
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+  --color-bronze: var(--bronze);
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --radius: 0.875rem;
+  /* Cinematic dark backdrop inspired by mountain dusk */
+  --background: oklch(0.22 0.03 235);
+  --foreground: oklch(0.98 0.005 80);
+  --card: oklch(0.27 0.035 235);
+  --card-foreground: oklch(0.98 0.005 80);
+  --popover: oklch(0.27 0.035 235);
+  --popover-foreground: oklch(0.98 0.005 80);
+  --primary: oklch(0.68 0.19 38);
+  --primary-foreground: oklch(0.99 0.005 80);
+  --primary-glow: oklch(0.78 0.17 50);
+  --secondary: oklch(0.32 0.04 235);
+  --secondary-foreground: oklch(0.98 0.005 80);
+  --muted: oklch(0.3 0.03 235);
+  --muted-foreground: oklch(0.72 0.02 235);
+  --accent: oklch(0.68 0.19 38);
+  --accent-foreground: oklch(0.99 0.005 80);
+  --gold: oklch(0.85 0.16 90);
+  --silver: oklch(0.85 0.01 250);
+  --bronze: oklch(0.65 0.13 55);
+  --gradient-primary: linear-gradient(135deg, oklch(0.68 0.19 38), oklch(0.78 0.17 50));
+  --gradient-backdrop: linear-gradient(180deg, oklch(0.28 0.04 235) 0%, oklch(0.18 0.03 235) 100%);
+  --gradient-card: linear-gradient(180deg, oklch(0.72 0.19 38) 0%, oklch(0.55 0.18 32) 100%);
+  --shadow-elegant: 0 30px 60px -20px color-mix(in oklab, oklch(0.68 0.19 38) 35%, transparent);
+  --shadow-card: 0 20px 40px -15px oklch(0 0 0 / 0.5);
+  --destructive: oklch(0.62 0.22 27);
+  --destructive-foreground: oklch(0.99 0.005 80);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.68 0.19 38);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -138,7 +154,42 @@
   }
 
   body {
-    background-color: var(--color-background);
+    background: var(--gradient-backdrop);
+    background-attachment: fixed;
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: 0.01em;
   }
 }
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes reveal-scale {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes count-glow {
+  0%, 100% { text-shadow: 0 0 30px color-mix(in oklab, var(--primary) 40%, transparent); }
+  50% { text-shadow: 0 0 60px color-mix(in oklab, var(--primary-glow) 70%, transparent); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-reveal-up { animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-reveal-scale { animation: reveal-scale 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-count-glow { animation: count-glow 3s ease-in-out infinite; }
+.animate-float-slow { animation: float-slow 4s ease-in-out infinite; }
