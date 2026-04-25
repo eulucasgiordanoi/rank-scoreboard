@@ -63,7 +63,7 @@
   --color-gold: var(--gold);
   --color-silver: var(--silver);
   --color-bronze: var(--bronze);
-  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -163,8 +163,41 @@
 
   .font-display {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: 0.01em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print { display: none !important; }
+  .print-area .bg-card\/70,
+  .print-area .bg-secondary\/40,
+  .print-area .bg-secondary\/20 { background: #fff !important; }
+  .print-area * {
+    color: #000 !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .print-area table { border-collapse: collapse; width: 100%; }
+  .print-area th, .print-area td {
+    border: 1px solid #555 !important;
+    padding: 6px 8px !important;
   }
 }
 
