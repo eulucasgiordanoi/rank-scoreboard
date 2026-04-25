@@ -163,9 +163,10 @@
 
   .font-display {
     font-family: var(--font-display);
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    text-transform: none;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    font-style: normal;
   }
 }
 
