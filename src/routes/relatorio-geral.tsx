@@ -90,9 +90,11 @@ function GeneralReportPage() {
 
   return (
     <div className="min-h-screen">
-      <NavBar />
-      <main className="max-w-6xl mx-auto px-6 py-16">
-        <Link to="/admin" className="text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors">
+      <div className="no-print">
+        <NavBar />
+      </div>
+      <main className="max-w-6xl mx-auto px-6 py-16 print-area">
+        <Link to="/admin" className="no-print text-xs uppercase tracking-[0.3em] text-muted-foreground hover:text-foreground transition-colors">
           ← Voltar ao painel
         </Link>
 
@@ -104,12 +106,20 @@ function GeneralReportPage() {
               Pontuação de cada equipe por atividade registrada.
             </p>
           </div>
-          <button
-            onClick={exportCsv}
-            className="px-5 py-2.5 rounded-full border border-border text-sm text-foreground hover:bg-secondary/60 transition-colors"
-          >
-            Exportar CSV
-          </button>
+          <div className="no-print flex gap-2">
+            <button
+              onClick={() => window.print()}
+              className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm hover:opacity-90 transition-opacity"
+            >
+              Imprimir / Salvar PDF
+            </button>
+            <button
+              onClick={exportCsv}
+              className="px-5 py-2.5 rounded-full border border-border text-sm text-foreground hover:bg-secondary/60 transition-colors"
+            >
+              Exportar CSV
+            </button>
+          </div>
         </header>
 
         <section className="rounded-2xl bg-card/70 border border-border backdrop-blur-sm shadow-card overflow-hidden">
