@@ -21,6 +21,7 @@ function AdminPage() {
     excelencia: "", forca: "", sucesso: "", vitoria: "",
   });
   const [activity, setActivity] = useState("");
+  const [multiplier, setMultiplier] = useState("1");
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,9 +47,13 @@ function AdminPage() {
     let touched = 0;
     const date = new Date().toISOString();
     const activityName = activity.trim() || "Atividade sem nome";
+    const mult = parseFloat(multiplier.replace(",", "."));
+    const safeMult = isNaN(mult) || mult === 0 ? 1 : mult;
     (Object.keys(draft) as TeamId[]).forEach((id) => {
-      const v = parseInt(draft[id], 10);
-      if (!isNaN(v) && v !== 0) {
+      const raw = parseFloat(draft[id].replace(",", "."));
+      if (!isNaN(raw) && raw !== 0) {
+        const v = Math.round(raw * safeMult);
+        if (v === 0) return;
         next[id] += v;
         added += v;
         touched++;
@@ -66,6 +71,7 @@ function AdminPage() {
     saveHistory(nextHistory);
     setDraft({ excelencia: "", forca: "", sucesso: "", vitoria: "" });
     setActivity("");
+    setMultiplier("1");
     showToast(touched > 0 ? `${added >= 0 ? "+" : ""}${added} pontos registrados` : "Nenhum ponto adicionado");
   };
 
@@ -144,15 +150,46 @@ function AdminPage() {
           <h2 className="font-display text-2xl text-foreground">Registrar atividade</h2>
           <p className="text-sm text-muted-foreground mt-1">Use valores positivos ou negativos. Cada lançamento entra no relatório da equipe.</p>
           <form onSubmit={handleAdd} className="mt-6 space-y-5">
-            <div>
-              <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Nome da atividade</label>
-              <input
-                type="text"
-                value={activity}
-                onChange={(e) => setActivity(e.target.value)}
-                placeholder="Ex: Desafio de Criatividade"
-                className="w-full bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4">
+              <div>
+                <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Nome da atividade</label>
+                <input
+                  type="text"
+                  value={activity}
+                  onChange={(e) => setActivity(e.target.value)}
+                  placeholder="Ex: Desafio de Criatividade"
+                  className="w-full bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Multiplicador</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={multiplier}
+                    onChange={(e) => setMultiplier(e.target.value)}
+                    placeholder="1"
+                    className="w-28 bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary text-center font-display text-lg"
+                  />
+                  <div className="flex gap-1">
+                    {["1", "2", "3", "5"].map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setMultiplier(m)}
+                        className={`px-3 py-2 rounded-lg text-xs font-display border transition-colors ${
+                          multiplier === m
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "border-border text-muted-foreground hover:border-primary hover:text-primary"
+                        }`}
+                      >
+                        {m}x
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {TEAMS.map((t) => (
