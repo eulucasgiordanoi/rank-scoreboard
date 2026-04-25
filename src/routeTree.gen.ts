@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RelatorioGeralRouteImport } from './routes/relatorio-geral'
 import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as ApresentacaoRouteImport } from './routes/apresentacao'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RelatorioTeamIdRouteImport } from './routes/relatorio.$teamId'
 
+const RelatorioGeralRoute = RelatorioGeralRouteImport.update({
+  id: '/relatorio-geral',
+  path: '/relatorio-geral',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RankingRoute = RankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/apresentacao': typeof ApresentacaoRoute
   '/ranking': typeof RankingRoute
+  '/relatorio-geral': typeof RelatorioGeralRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/apresentacao': typeof ApresentacaoRoute
   '/ranking': typeof RankingRoute
+  '/relatorio-geral': typeof RelatorioGeralRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
 }
 export interface FileRoutesById {
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/apresentacao': typeof ApresentacaoRoute
   '/ranking': typeof RankingRoute
+  '/relatorio-geral': typeof RelatorioGeralRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
 }
 export interface FileRouteTypes {
@@ -70,15 +79,23 @@ export interface FileRouteTypes {
     | '/admin'
     | '/apresentacao'
     | '/ranking'
+    | '/relatorio-geral'
     | '/relatorio/$teamId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/apresentacao' | '/ranking' | '/relatorio/$teamId'
+  to:
+    | '/'
+    | '/admin'
+    | '/apresentacao'
+    | '/ranking'
+    | '/relatorio-geral'
+    | '/relatorio/$teamId'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/apresentacao'
     | '/ranking'
+    | '/relatorio-geral'
     | '/relatorio/$teamId'
   fileRoutesById: FileRoutesById
 }
@@ -87,11 +104,19 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   ApresentacaoRoute: typeof ApresentacaoRoute
   RankingRoute: typeof RankingRoute
+  RelatorioGeralRoute: typeof RelatorioGeralRoute
   RelatorioTeamIdRoute: typeof RelatorioTeamIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/relatorio-geral': {
+      id: '/relatorio-geral'
+      path: '/relatorio-geral'
+      fullPath: '/relatorio-geral'
+      preLoaderRoute: typeof RelatorioGeralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ranking': {
       id: '/ranking'
       path: '/ranking'
@@ -135,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   ApresentacaoRoute: ApresentacaoRoute,
   RankingRoute: RankingRoute,
+  RelatorioGeralRoute: RelatorioGeralRoute,
   RelatorioTeamIdRoute: RelatorioTeamIdRoute,
 }
 export const routeTree = rootRouteImport
