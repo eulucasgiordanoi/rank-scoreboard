@@ -55,7 +55,7 @@ function AuthPage() {
         <header className="mb-10 text-center">
           <p className="text-xs uppercase tracking-[0.4em] text-primary">Acesso restrito</p>
           <h1 className="font-display text-4xl text-foreground mt-3">
-            {mode === "login" ? "Entrar" : "Criar conta"}
+            {mode === "login" ? "\n" : "Criar conta"}
           </h1>
           <p className="text-muted-foreground mt-2 text-sm">
             Apenas usuários autenticados podem registrar pontos.
