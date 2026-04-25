@@ -18,6 +18,7 @@ export function NavBar() {
           <NavLink to="/">Início</NavLink>
           <NavLink to="/admin">Admin</NavLink>
           <NavLink to="/ranking">Ranking</NavLink>
+          <NavLink to="/relatorio-geral">Relatório</NavLink>
           <NavLink to="/apresentacao">Apresentação</NavLink>
         </nav>
       </div>

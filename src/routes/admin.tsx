@@ -96,6 +96,12 @@ function AdminPage() {
           <p className="text-muted-foreground mt-3 max-w-2xl">
             Adicione (ou subtraia) pontos por atividade. Cada lançamento gera um relatório individual por equipe.
           </p>
+          <Link
+            to="/relatorio-geral"
+            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/40 text-sm text-primary hover:bg-primary/10 transition-colors"
+          >
+            Ver relatório geral comparativo →
+          </Link>
         </header>
 
         <section className="rounded-2xl bg-card/70 border border-border p-8 backdrop-blur-sm shadow-card">
