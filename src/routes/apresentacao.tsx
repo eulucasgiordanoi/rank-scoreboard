@@ -135,7 +135,7 @@ function BackdropDecor() {
 function IntroStage() {
   return (
     <div className="text-center max-w-3xl animate-reveal-scale">
-      <p className="text-xs uppercase tracking-[0.5em] text-primary mb-8">Cerimônia de Resultados</p>
+      <p className="text-xs uppercase tracking-[0.5em] text-primary mb-8">{"\n\n\n"}</p>
       <h1 className="font-display text-6xl md:text-8xl text-foreground leading-[1.05]">
         Ranking<br /><span className="italic text-primary">de Pontuação</span>.
       </h1>
