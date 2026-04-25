@@ -1,9 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import {
-  TEAMS, loadHistory, loadScores, saveHistory,
-  type ActivityEntry, type History, type TeamId,
-} from "@/lib/teams";
+import { useMemo } from "react";
+import { TEAMS, deleteActivity, type ActivityEntry, type TeamId } from "@/lib/teams";
+import { useLiveData } from "@/hooks/use-live-data";
+import { useAuth } from "@/hooks/use-auth";
 import { NavBar } from "@/components/site-chrome";
 
 const VALID_IDS: TeamId[] = ["excelencia", "forca", "sucesso", "vitoria"];
@@ -30,16 +29,10 @@ export const Route = createFileRoute("/relatorio/$teamId")({
 function ReportPage() {
   const { teamId } = Route.useParams();
   const team = TEAMS.find((t) => t.id === teamId)!;
+  const { user } = useAuth();
+  const { scores, history, refresh } = useLiveData();
 
-  const [history, setHistory] = useState<History>({
-    excelencia: [], forca: [], sucesso: [], vitoria: [],
-  });
-  const [total, setTotal] = useState(0);
-
-  useEffect(() => {
-    setHistory(loadHistory());
-    setTotal(loadScores()[teamId as TeamId]);
-  }, [teamId]);
+  const total = scores[teamId as TeamId];
 
   const entries = useMemo(() => {
     const list = [...(history[teamId as TeamId] ?? [])];
@@ -49,13 +42,18 @@ function ReportPage() {
   const positives = entries.filter((e) => e.points > 0).reduce((s, e) => s + e.points, 0);
   const negatives = entries.filter((e) => e.points < 0).reduce((s, e) => s + e.points, 0);
 
-  const handleDelete = (entry: ActivityEntry) => {
-    if (!confirm(`Remover lançamento "${entry.activity}" (${entry.points > 0 ? "+" : ""}${entry.points} pts)?`)) return;
-    const nextList = (history[teamId as TeamId] ?? []).filter((e) => e.id !== entry.id);
-    const nextHistory: History = { ...history, [teamId as TeamId]: nextList };
-    setHistory(nextHistory);
-    saveHistory(nextHistory);
-    // Note: total score is not auto-adjusted; admin can edit manually if needed.
+  const handleDelete = async (entry: ActivityEntry) => {
+    if (!user) {
+      alert("Faça login no painel admin para remover lançamentos.");
+      return;
+    }
+    if (!confirm(`Remover lançamento "${entry.activity}" (${entry.points > 0 ? "+" : ""}${entry.points} pts)? A pontuação total será ajustada.`)) return;
+    try {
+      await deleteActivity(entry.id, teamId as TeamId, entry.points);
+      refresh();
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : "Erro ao remover");
+    }
   };
 
   const exportCsv = () => {
@@ -131,13 +129,15 @@ function ReportPage() {
                   <div className={`font-display text-2xl ${e.points >= 0 ? "text-foreground" : "text-destructive"}`}>
                     {e.points > 0 ? "+" : ""}{e.points}
                   </div>
-                  <button
-                    onClick={() => handleDelete(e)}
-                    className="text-xs text-muted-foreground hover:text-destructive transition-colors"
-                    aria-label="Remover lançamento"
-                  >
-                    Remover
-                  </button>
+                  {user && (
+                    <button
+                      onClick={() => handleDelete(e)}
+                      className="text-xs text-muted-foreground hover:text-destructive transition-colors"
+                      aria-label="Remover lançamento"
+                    >
+                      Remover
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

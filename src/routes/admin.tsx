@@ -1,11 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
-  TEAMS, ZERO_SCORES, loadScores, saveScores,
-  loadHistory, saveHistory,
-  type Scores, type TeamId, type History,
+  TEAMS, type TeamId,
+  setTeamScore, logActivity, resetAll, exportBackup, importBackup,
+  type BackupBundle,
 } from "@/lib/teams";
 import { NavBar } from "@/components/site-chrome";
+import { useAuth } from "@/hooks/use-auth";
+import { useLiveData } from "@/hooks/use-live-data";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -13,105 +16,183 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminPage() {
-  const [scores, setScores] = useState<Scores>(ZERO_SCORES);
-  const [history, setHistory] = useState<History>({
-    excelencia: [], forca: [], sucesso: [], vitoria: [],
-  });
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { scores, history, refresh } = useLiveData();
+
   const [draft, setDraft] = useState<Record<TeamId, string>>({
     excelencia: "", forca: "", sucesso: "", vitoria: "",
   });
   const [activity, setActivity] = useState("");
   const [multiplier, setMultiplier] = useState("1");
   const [toast, setToast] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setScores(loadScores());
-    setHistory(loadHistory());
-  }, []);
+    if (!authLoading && !user) navigate({ to: "/auth" });
+  }, [authLoading, user, navigate]);
+
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen">
+        <NavBar />
+        <main className="max-w-5xl mx-auto px-6 py-16 text-muted-foreground">Verificando acesso...</main>
+      </div>
+    );
+  }
 
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 2200);
+    setTimeout(() => setToast(null), 2500);
   };
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    const next = { ...scores };
-    const nextHistory: History = {
-      excelencia: [...history.excelencia],
-      forca: [...history.forca],
-      sucesso: [...history.sucesso],
-      vitoria: [...history.vitoria],
-    };
-    let added = 0;
-    let touched = 0;
-    const date = new Date().toISOString();
-    const activityName = activity.trim() || "Atividade sem nome";
-    const mult = parseFloat(multiplier.replace(",", "."));
-    const safeMult = isNaN(mult) || mult === 0 ? 1 : mult;
-    (Object.keys(draft) as TeamId[]).forEach((id) => {
-      const raw = parseFloat(draft[id].replace(",", "."));
-      if (!isNaN(raw) && raw !== 0) {
-        const v = Math.round(raw * safeMult);
-        if (v === 0) return;
-        next[id] += v;
-        added += v;
-        touched++;
-        nextHistory[id].push({
-          id: `${Date.now()}-${id}-${Math.random().toString(36).slice(2, 7)}`,
-          activity: activityName,
-          points: v,
-          date,
-        });
+    setBusy(true);
+    try {
+      const activityName = activity.trim() || "Atividade sem nome";
+      const mult = parseFloat(multiplier.replace(",", "."));
+      const safeMult = isNaN(mult) || mult === 0 ? 1 : mult;
+      const entries: { teamId: TeamId; activity: string; points: number }[] = [];
+      let added = 0;
+      (Object.keys(draft) as TeamId[]).forEach((id) => {
+        const raw = parseFloat(draft[id].replace(",", "."));
+        if (!isNaN(raw) && raw !== 0) {
+          const v = Math.round(raw * safeMult);
+          if (v === 0) return;
+          entries.push({ teamId: id, activity: activityName, points: v });
+          added += v;
+        }
+      });
+      if (entries.length === 0) {
+        showToast("Nenhum ponto adicionado");
+        return;
       }
-    });
-    setScores(next);
-    saveScores(next);
-    setHistory(nextHistory);
-    saveHistory(nextHistory);
-    setDraft({ excelencia: "", forca: "", sucesso: "", vitoria: "" });
-    setActivity("");
-    setMultiplier("1");
-    showToast(touched > 0 ? `${added >= 0 ? "+" : ""}${added} pontos registrados` : "Nenhum ponto adicionado");
+      await logActivity(entries);
+      setDraft({ excelencia: "", forca: "", sucesso: "", vitoria: "" });
+      setActivity("");
+      setMultiplier("1");
+      showToast(`${added >= 0 ? "+" : ""}${added} pontos registrados`);
+      refresh();
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : "Erro ao registrar");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleSet = (id: TeamId, value: string) => {
+  const handleSet = async (id: TeamId, value: string) => {
     const v = parseInt(value, 10);
-    const next = { ...scores, [id]: isNaN(v) ? 0 : v };
-    setScores(next);
-    saveScores(next);
+    try {
+      await setTeamScore(id, isNaN(v) ? 0 : v);
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : "Erro");
+    }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (!confirm("Zerar todas as pontuações e histórico?")) return;
-    setScores(ZERO_SCORES);
-    saveScores(ZERO_SCORES);
-    const empty: History = { excelencia: [], forca: [], sucesso: [], vitoria: [] };
-    setHistory(empty);
-    saveHistory(empty);
-    showToast("Pontuações zeradas");
+    setBusy(true);
+    try {
+      await resetAll();
+      showToast("Pontuações zeradas");
+      refresh();
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : "Erro");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExport = async () => {
+    try {
+      const bundle = await exportBackup();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ranking-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exportado");
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : "Erro ao exportar");
+    }
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!confirm("Substituir TODAS as pontuações e histórico atuais pelo conteúdo do arquivo?")) return;
+    setBusy(true);
+    try {
+      const text = await file.text();
+      const bundle = JSON.parse(text) as BackupBundle;
+      if (bundle.version !== 1 || !bundle.scores || !bundle.history) {
+        throw new Error("Arquivo de backup inválido");
+      }
+      await importBackup(bundle);
+      showToast("Backup importado");
+      refresh();
+    } catch (e: unknown) {
+      showToast(e instanceof Error ? e.message : "Erro ao importar");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth" });
   };
 
   return (
     <div className="min-h-screen">
       <NavBar />
       <main className="max-w-5xl mx-auto px-6 py-16">
-        <header className="mb-12">
-          <p className="text-xs uppercase tracking-[0.4em] text-primary">Controle</p>
-          <h1 className="font-display text-5xl text-foreground mt-3">Painel administrativo</h1>
-          <p className="text-muted-foreground mt-3 max-w-2xl">
-            Adicione (ou subtraia) pontos por atividade. Cada lançamento gera um relatório individual por equipe.
-          </p>
-          <Link
-            to="/relatorio-geral"
-            className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/40 text-sm text-primary hover:bg-primary/10 transition-colors"
-          >
-            Ver relatório geral comparativo →
-          </Link>
+        <header className="mb-12 flex flex-wrap items-start justify-between gap-6">
+          <div>
+            <p className="text-xs uppercase tracking-[0.4em] text-primary">Controle</p>
+            <h1 className="font-display text-5xl text-foreground mt-3">Painel administrativo</h1>
+            <p className="text-muted-foreground mt-3 max-w-2xl">
+              Adicione (ou subtraia) pontos por atividade. Os dados ficam salvos na nuvem e atualizam em todos os dispositivos em tempo real.
+            </p>
+            <Link
+              to="/relatorio-geral"
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/40 text-sm text-primary hover:bg-primary/10 transition-colors"
+            >
+              Ver relatório geral comparativo →
+            </Link>
+          </div>
+          <div className="text-right">
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Conectado como</p>
+            <p className="text-sm text-foreground mt-1">{user.email}</p>
+            <button
+              onClick={handleLogout}
+              className="mt-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-destructive transition-colors"
+            >
+              Sair
+            </button>
+          </div>
         </header>
 
         <section className="rounded-2xl bg-card/70 border border-border p-8 backdrop-blur-sm shadow-card">
-          <h2 className="font-display text-2xl text-foreground">Pontuação atual</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h2 className="font-display text-2xl text-foreground">Pontuação atual</h2>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={handleExport}
+                className="px-4 py-2 rounded-full border border-border text-xs uppercase tracking-widest text-foreground hover:bg-secondary/60 transition-colors"
+              >
+                Exportar backup (JSON)
+              </button>
+              <label className="px-4 py-2 rounded-full border border-border text-xs uppercase tracking-widest text-foreground hover:bg-secondary/60 transition-colors cursor-pointer">
+                Importar backup
+                <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
+              </label>
+            </div>
+          </div>
           <p className="text-sm text-muted-foreground mt-1">Edite o total de cada equipe diretamente. Valores negativos são permitidos.</p>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             {TEAMS.map((t) => (
@@ -140,7 +221,8 @@ function AdminPage() {
           </div>
           <button
             onClick={handleReset}
-            className="mt-6 text-sm text-muted-foreground hover:text-destructive transition-colors"
+            disabled={busy}
+            className="mt-6 text-sm text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
           >
             Zerar pontuações e histórico
           </button>
@@ -207,9 +289,10 @@ function AdminPage() {
             </div>
             <button
               type="submit"
-              className="px-6 py-3 rounded-full bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-medium shadow-elegant hover:scale-[1.02] transition-transform"
+              disabled={busy}
+              className="px-6 py-3 rounded-full bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-medium shadow-elegant hover:scale-[1.02] transition-transform disabled:opacity-60"
             >
-              Registrar pontos
+              {busy ? "Salvando..." : "Registrar pontos"}
             </button>
           </form>
         </section>
@@ -244,7 +327,7 @@ function AdminPage() {
         </section>
 
         {toast && (
-          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 px-5 py-3 rounded-full bg-primary text-primary-foreground text-sm shadow-elegant animate-reveal-up">
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 px-5 py-3 rounded-full bg-primary text-primary-foreground text-sm shadow-elegant animate-reveal-up z-50">
             {toast}
           </div>
         )}
