@@ -242,7 +242,7 @@ function PanoramaStage({ ranked }: { ranked: ReturnType<typeof rankedTeams> }) {
               <div className="w-16 h-16 flex items-center justify-center">
                 <img src={t.flag} alt="" className="max-w-full max-h-full object-contain" />
               </div>
-              <p className="font-display text-xl text-foreground">{t.name}</p>
+              <p className="font-display text-xl text-foreground">{cleanName(t.name)}</p>
               <p className="font-display text-2xl text-foreground">{t.points.toLocaleString("pt-BR")}</p>
               <div
                 className={`w-full rounded-t-2xl bg-gradient-to-b ${tone} border border-border border-b-0 flex items-start justify-center pt-4`}
