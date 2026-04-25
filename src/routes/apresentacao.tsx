@@ -16,7 +16,8 @@ function PresentationPage() {
 
   const ranked = useMemo(() => rankedTeams(scores), [scores]);
   // Reveal order: from last place to 1st (drama).
-  const reveals = useMemo(() => [...ranked].reverse(), [ranked]);
+  // Reveal only top 3 (skip last place), from 3rd to 1st.
+  const reveals = useMemo(() => ranked.slice(0, 3).reverse(), [ranked]);
 
   const [stage, setStage] = useState<Stage>("intro");
   const [teamIdx, setTeamIdx] = useState(0); // index into reveals
