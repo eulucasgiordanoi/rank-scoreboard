@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { loadScores, rankedTeams, ZERO_SCORES, type Scores } from "@/lib/teams";
+import { rankedTeams } from "@/lib/teams";
+import { useLiveData } from "@/hooks/use-live-data";
 import mountainBg from "@/assets/mountain-bg.jpg";
 
 const cleanName = (name: string) => name.replace(/\s*\(.*?\)\s*/g, "").trim();
@@ -14,9 +15,7 @@ type Stage = "intro" | "team" | "panorama";
 type SubStage = "position" | "points" | "team";
 
 function PresentationPage() {
-  const [scores, setScores] = useState<Scores>(ZERO_SCORES);
-  useEffect(() => { setScores(loadScores()); }, []);
-
+  const { scores } = useLiveData();
   const ranked = useMemo(() => rankedTeams(scores), [scores]);
   // Reveal order: from last place to 1st (drama).
   // Reveal only top 3 (skip last place), from 3rd to 1st.

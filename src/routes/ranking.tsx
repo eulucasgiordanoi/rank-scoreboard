@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { loadScores, rankedTeams, ZERO_SCORES, type Scores } from "@/lib/teams";
+import { rankedTeams } from "@/lib/teams";
+import { useLiveData } from "@/hooks/use-live-data";
 import { NavBar } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/ranking")({
@@ -9,8 +9,7 @@ export const Route = createFileRoute("/ranking")({
 });
 
 function RankingPage() {
-  const [scores, setScores] = useState<Scores>(ZERO_SCORES);
-  useEffect(() => { setScores(loadScores()); }, []);
+  const { scores } = useLiveData();
   const ranked = rankedTeams(scores);
   const max = Math.max(...ranked.map((r) => r.points), 1);
 
