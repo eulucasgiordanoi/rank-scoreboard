@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { TEAMS, ZERO_SCORES, loadScores, saveScores, type Scores, type TeamId } from "@/lib/teams";
+import {
+  TEAMS, ZERO_SCORES, loadScores, saveScores,
+  loadHistory, saveHistory,
+  type Scores, type TeamId, type History,
+} from "@/lib/teams";
 import { NavBar } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/admin")({
@@ -10,13 +14,19 @@ export const Route = createFileRoute("/admin")({
 
 function AdminPage() {
   const [scores, setScores] = useState<Scores>(ZERO_SCORES);
+  const [history, setHistory] = useState<History>({
+    excelencia: [], forca: [], sucesso: [], vitoria: [],
+  });
   const [draft, setDraft] = useState<Record<TeamId, string>>({
     excelencia: "", forca: "", sucesso: "", vitoria: "",
   });
   const [activity, setActivity] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => { setScores(loadScores()); }, []);
+  useEffect(() => {
+    setScores(loadScores());
+    setHistory(loadHistory());
+  }, []);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -26,29 +36,53 @@ function AdminPage() {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     const next = { ...scores };
+    const nextHistory: History = {
+      excelencia: [...history.excelencia],
+      forca: [...history.forca],
+      sucesso: [...history.sucesso],
+      vitoria: [...history.vitoria],
+    };
     let added = 0;
+    let touched = 0;
+    const date = new Date().toISOString();
+    const activityName = activity.trim() || "Atividade sem nome";
     (Object.keys(draft) as TeamId[]).forEach((id) => {
       const v = parseInt(draft[id], 10);
-      if (!isNaN(v)) { next[id] += v; added += v; }
+      if (!isNaN(v) && v !== 0) {
+        next[id] += v;
+        added += v;
+        touched++;
+        nextHistory[id].push({
+          id: `${Date.now()}-${id}-${Math.random().toString(36).slice(2, 7)}`,
+          activity: activityName,
+          points: v,
+          date,
+        });
+      }
     });
     setScores(next);
     saveScores(next);
+    setHistory(nextHistory);
+    saveHistory(nextHistory);
     setDraft({ excelencia: "", forca: "", sucesso: "", vitoria: "" });
     setActivity("");
-    showToast(added > 0 ? `+${added} pontos distribuídos` : "Nenhum ponto adicionado");
+    showToast(touched > 0 ? `${added >= 0 ? "+" : ""}${added} pontos registrados` : "Nenhum ponto adicionado");
   };
 
   const handleSet = (id: TeamId, value: string) => {
     const v = parseInt(value, 10);
-    const next = { ...scores, [id]: isNaN(v) ? 0 : Math.max(0, v) };
+    const next = { ...scores, [id]: isNaN(v) ? 0 : v };
     setScores(next);
     saveScores(next);
   };
 
   const handleReset = () => {
-    if (!confirm("Zerar todas as pontuações?")) return;
+    if (!confirm("Zerar todas as pontuações e histórico?")) return;
     setScores(ZERO_SCORES);
     saveScores(ZERO_SCORES);
+    const empty: History = { excelencia: [], forca: [], sucesso: [], vitoria: [] };
+    setHistory(empty);
+    saveHistory(empty);
     showToast("Pontuações zeradas");
   };
 
@@ -60,13 +94,13 @@ function AdminPage() {
           <p className="text-xs uppercase tracking-[0.4em] text-primary">Controle</p>
           <h1 className="font-display text-5xl text-foreground mt-3">Painel administrativo</h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
-            Adicione pontos por atividade ou ajuste os totais manualmente. As pontuações começam zeradas.
+            Adicione (ou subtraia) pontos por atividade. Cada lançamento gera um relatório individual por equipe.
           </p>
         </header>
 
         <section className="rounded-2xl bg-card/70 border border-border p-8 backdrop-blur-sm shadow-card">
           <h2 className="font-display text-2xl text-foreground">Pontuação atual</h2>
-          <p className="text-sm text-muted-foreground mt-1">Edite o total de cada equipe diretamente.</p>
+          <p className="text-sm text-muted-foreground mt-1">Edite o total de cada equipe diretamente. Valores negativos são permitidos.</p>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
             {TEAMS.map((t) => (
               <div key={t.id} className="flex items-center gap-4 p-4 rounded-xl bg-secondary/40 border border-border">
@@ -75,14 +109,19 @@ function AdminPage() {
                 </div>
                 <div className="flex-1">
                   <p className="font-display text-lg text-foreground">{t.name}</p>
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground">Pontos</p>
+                  <Link
+                    to="/relatorio/$teamId"
+                    params={{ teamId: t.id }}
+                    className="text-xs uppercase tracking-widest text-primary hover:underline"
+                  >
+                    Ver relatório →
+                  </Link>
                 </div>
                 <input
                   type="number"
-                  min={0}
                   value={scores[t.id]}
                   onChange={(e) => handleSet(t.id, e.target.value)}
-                  className="w-24 text-right text-xl font-display bg-background/60 border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-primary transition-colors"
+                  className="w-28 text-right text-xl font-display bg-background/60 border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
             ))}
@@ -91,13 +130,13 @@ function AdminPage() {
             onClick={handleReset}
             className="mt-6 text-sm text-muted-foreground hover:text-destructive transition-colors"
           >
-            Zerar todas as pontuações
+            Zerar pontuações e histórico
           </button>
         </section>
 
         <section className="mt-10 rounded-2xl bg-card/70 border border-border p-8 backdrop-blur-sm shadow-card">
           <h2 className="font-display text-2xl text-foreground">Registrar atividade</h2>
-          <p className="text-sm text-muted-foreground mt-1">Os valores serão somados aos totais atuais.</p>
+          <p className="text-sm text-muted-foreground mt-1">Use valores positivos ou negativos. Cada lançamento entra no relatório da equipe.</p>
           <form onSubmit={handleAdd} className="mt-6 space-y-5">
             <div>
               <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Nome da atividade</label>
@@ -115,7 +154,6 @@ function AdminPage() {
                   <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">{t.name}</label>
                   <input
                     type="number"
-                    min={0}
                     value={draft[t.id]}
                     onChange={(e) => setDraft({ ...draft, [t.id]: e.target.value })}
                     placeholder="0"
@@ -128,9 +166,38 @@ function AdminPage() {
               type="submit"
               className="px-6 py-3 rounded-full bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-medium shadow-elegant hover:scale-[1.02] transition-transform"
             >
-              Adicionar pontos
+              Registrar pontos
             </button>
           </form>
+        </section>
+
+        <section className="mt-10 rounded-2xl bg-card/70 border border-border p-8 backdrop-blur-sm shadow-card">
+          <h2 className="font-display text-2xl text-foreground">Relatórios por equipe</h2>
+          <p className="text-sm text-muted-foreground mt-1">Acesse o histórico individual de atividades.</p>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+            {TEAMS.map((t) => {
+              const count = history[t.id]?.length ?? 0;
+              return (
+                <Link
+                  key={t.id}
+                  to="/relatorio/$teamId"
+                  params={{ teamId: t.id }}
+                  className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30 border border-border hover:border-primary transition-colors"
+                >
+                  <div className="w-12 h-12 flex items-center justify-center shrink-0">
+                    <img src={t.flag} alt="" className="max-w-full max-h-full object-contain" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-display text-lg text-foreground">{t.name}</p>
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {count} {count === 1 ? "lançamento" : "lançamentos"} · {scores[t.id]} pts
+                    </p>
+                  </div>
+                  <span className="text-primary text-sm">→</span>
+                </Link>
+              );
+            })}
+          </div>
         </section>
 
         {toast && (
