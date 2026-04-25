@@ -177,7 +177,7 @@ function TeamStage({
         })}
       </div>
 
-      <div className="rounded-3xl bg-card/50 border border-border backdrop-blur-md shadow-card p-12 md:p-20 min-h-[420px] flex items-center justify-center">
+      <div className="rounded-3xl bg-card/50 border border-border backdrop-blur-md shadow-card p-12 md:p-20 min-h-[420px] flex items-center justify-center overflow-hidden">
         {sub === "position" && (
           <div className="text-center animate-reveal-scale">
             <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground mb-6">Posição revelada</p>
