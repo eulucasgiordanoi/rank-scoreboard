@@ -200,12 +200,9 @@ function TeamStage({
         )}
         {sub === "team" && (
           <div className="text-center animate-reveal-scale flex flex-col items-center">
-            <p className={`text-xs uppercase tracking-[0.5em] mb-2 ${accent}`}>{positionLabel} · {team.points.toLocaleString("pt-BR")} pts</p>
-            <p className="text-xs uppercase tracking-[0.5em] text-muted-foreground mb-8">A equipe é</p>
-            <div className="w-44 h-44 md:w-56 md:h-56 flex items-center justify-center animate-float-slow mb-6">
+            <div className="w-[28rem] h-[28rem] md:w-[36rem] md:h-[36rem] flex items-center justify-center animate-float-slow">
               <img src={team.flag} alt={`Bandeira ${team.name}`} className="max-w-full max-h-full object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)]" />
             </div>
-            <h2 className="font-display text-7xl md:text-8xl text-foreground italic">{team.name}</h2>
           </div>
         )}
       </div>
