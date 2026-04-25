@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { loadScores, rankedTeams, ZERO_SCORES, type Scores } from "@/lib/teams";
+import mountainBg from "@/assets/mountain-bg.jpg";
 
 export const Route = createFileRoute("/apresentacao")({
   component: PresentationPage,
@@ -125,7 +126,11 @@ function PresentationPage() {
 function BackdropDecor() {
   return (
     <>
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-secondary/30" />
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${mountainBg})`, opacity: 0.18 }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/80 to-background" />
       <div className="absolute -top-1/3 left-1/2 -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-primary/10 blur-[160px]" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-primary-glow/5 blur-[120px]" />
     </>
@@ -137,7 +142,7 @@ function IntroStage() {
     <div className="text-center max-w-3xl animate-reveal-scale">
       <p className="text-xs uppercase tracking-[0.5em] text-primary mb-8">{"\n\n\n"}</p>
       <h1 className="font-display text-6xl md:text-8xl text-foreground leading-[1.05]">
-        Ranking<br /><span className="italic text-primary">de Pontuação</span>.
+        Ranking<br /><span className="text-primary">de Pontuação</span>.
       </h1>
       <p className="mt-10 text-lg text-muted-foreground whitespace-pre-wrap">
         {"\n"}
