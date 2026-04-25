@@ -12,10 +12,10 @@ export interface Team {
 }
 
 export const TEAMS: Team[] = [
-  { id: "excelencia", name: "Excelência", flag: bandeiraExcelencia },
-  { id: "forca", name: "Força", flag: bandeiraForca },
-  { id: "sucesso", name: "Sucesso", flag: bandeiraSucesso },
-  { id: "vitoria", name: "Vitória", flag: bandeiraVitoria },
+  { id: "excelencia", name: "EXCELÊNCIA(LUCAS)", flag: bandeiraExcelencia },
+  { id: "forca", name: "FORÇA(MARCOS)", flag: bandeiraForca },
+  { id: "sucesso", name: "SUCESSO(HIGOR)", flag: bandeiraSucesso },
+  { id: "vitoria", name: "VITÓRIA(IVAN)", flag: bandeiraVitoria },
 ];
 
 const STORAGE_KEY = "ranking_scores_v1";
