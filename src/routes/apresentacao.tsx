@@ -216,12 +216,12 @@ function PanoramaStage({ ranked }: { ranked: ReturnType<typeof rankedTeams> }) {
   const max = Math.max(...ranked.map((r) => r.points), 1);
   return (
     <div className="w-full max-w-6xl animate-reveal-up">
-      <div className="text-center mb-16">
+      <div className="text-center mb-20">
         <p className="text-sm uppercase tracking-[0.5em] text-primary">Pontuação Geral</p>
       </div>
 
       {/* Podium */}
-      <div className="hidden md:flex items-end justify-center gap-6 mb-12 h-72">
+      <div className="hidden md:flex items-end justify-center gap-6 mb-12 min-h-[26rem]">
         {[1, 0, 2].map((rIdx) => {
           const t = ranked[rIdx];
           if (!t) return null;
