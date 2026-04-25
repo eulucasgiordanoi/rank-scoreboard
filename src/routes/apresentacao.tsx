@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { loadScores, rankedTeams, ZERO_SCORES, type Scores } from "@/lib/teams";
+import mountainBg from "@/assets/mountain-bg.jpg";
 
 export const Route = createFileRoute("/apresentacao")({
   component: PresentationPage,
