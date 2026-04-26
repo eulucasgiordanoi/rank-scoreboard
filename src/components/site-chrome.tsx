@@ -1,16 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { TEAMS } from "@/lib/teams";
+import logoImpacto from "@/assets/logo-impacto.png";
 
 export function NavBar() {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border">
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center shadow-elegant">
-            <span className="font-display text-lg text-primary-foreground">I</span>
-          </div>
+          <img src={logoImpacto} alt="Impacto Empresarial" className="h-10 w-auto object-contain" />
           <div className="leading-tight">
-            <p className="font-display text-base text-foreground">Impacto Empresarial</p>
             <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Ranking de Equipes</p>
           </div>
         </Link>
