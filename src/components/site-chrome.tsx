@@ -9,7 +9,7 @@ export function NavBar() {
         <Link to="/" className="flex items-center gap-3 group">
           <img src={logoImpacto} alt="Impacto Empresarial" className="h-10 w-auto object-contain" />
           <div className="leading-tight">
-            <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Ranking de Equipes</p>
+            <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground"></p>
           </div>
         </Link>
         <nav className="hidden md:flex items-center gap-1">
