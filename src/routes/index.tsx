@@ -18,7 +18,7 @@ function Index() {
       <main className="max-w-6xl mx-auto px-6 pt-16 pb-24">
         <section className="text-center max-w-3xl mx-auto animate-reveal-up">
           <p className="text-xs uppercase tracking-[0.4em] text-primary mb-6">Edição 2026</p>
-          <h1 className="font-display text-5xl md:text-7xl text-foreground leading-[1.05]">
+          <h1 className="font-display text-5xl md:text-7xl leading-[1.05] bg-gradient-to-r from-primary via-primary-glow to-primary bg-clip-text text-transparent">
             IMPACTO EMPRESARIAL
           </h1>
           <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
