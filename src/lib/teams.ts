@@ -13,10 +13,10 @@ export interface Team {
 }
 
 export const TEAMS: Team[] = [
-  { id: "excelencia", name: "EXCELÊNCIA(LUCAS)", flag: bandeiraExcelencia },
-  { id: "forca", name: "FORÇA(MARCOS)", flag: bandeiraForca },
-  { id: "sucesso", name: "SUCESSO(HIGOR)", flag: bandeiraSucesso },
-  { id: "vitoria", name: "VITÓRIA(IVAN)", flag: bandeiraVitoria },
+  { id: "excelencia", name: "EXCELÊNCIA", flag: bandeiraExcelencia },
+  { id: "forca", name: "FORÇA", flag: bandeiraForca },
+  { id: "sucesso", name: "SUCESSO", flag: bandeiraSucesso },
+  { id: "vitoria", name: "VITÓRIA", flag: bandeiraVitoria },
 ];
 
 export type Scores = Record<TeamId, number>;
