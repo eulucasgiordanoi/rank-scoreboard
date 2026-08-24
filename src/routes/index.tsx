@@ -32,6 +32,12 @@ function Index() {
               Iniciar apresentação
             </Link>
             <Link
+              to="/apresentacao-completa"
+              className="px-7 py-3.5 rounded-full bg-gradient-to-r from-primary to-primary-glow text-primary-foreground font-medium shadow-elegant hover:scale-[1.02] transition-transform"
+            >
+              Apresentação completa
+            </Link>
+            <Link
               to="/admin"
               className="px-7 py-3.5 rounded-full border border-border text-foreground font-medium hover:bg-secondary/60 transition-colors"
             >
