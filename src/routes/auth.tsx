@@ -23,6 +23,27 @@ function AuthPage() {
     });
   }, [navigate]);
 
+  const handleForgot = async () => {
+    setErr(null); setMsg(null);
+    if (!email.trim()) {
+      setErr("Digite seu e-mail acima para receber o link de nova senha.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      setMsg("Enviamos um link para o seu e-mail. Abra-o para criar uma nova senha.");
+    } catch (e: unknown) {
+      const m = e instanceof Error ? e.message : "Erro desconhecido";
+      setErr(m);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null); setMsg(null); setLoading(true);
@@ -82,6 +103,17 @@ function AuthPage() {
 
           {err && <p className="text-sm text-destructive">{err}</p>}
           {msg && <p className="text-sm text-primary">{msg}</p>}
+
+          {mode === "login" && (
+            <button
+              type="button"
+              onClick={handleForgot}
+              disabled={loading}
+              className="block text-xs uppercase tracking-[0.2em] text-primary hover:underline disabled:opacity-60"
+            >
+              Esqueci minha senha
+            </button>
+          )}
 
           <button
             type="submit" disabled={loading}

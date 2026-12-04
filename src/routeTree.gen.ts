@@ -16,6 +16,7 @@ import { Route as ApresentacaoCompletaRouteImport } from './routes/apresentacao-
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as RelatorioGeralRouteImport } from './routes/relatorio-geral'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RelatorioTeamIdRouteImport } from './routes/relatorio.$teamId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const RelatorioGeralRoute = RelatorioGeralRouteImport.update({
   path: '/relatorio-geral',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RelatorioTeamIdRoute = RelatorioTeamIdRouteImport.update({
   id: '/relatorio/$teamId',
   path: '/relatorio/$teamId',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/relatorio-geral': typeof RelatorioGeralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/relatorio-geral': typeof RelatorioGeralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/ranking': typeof RankingRoute
   '/relatorio-geral': typeof RelatorioGeralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/relatorio/$teamId': typeof RelatorioTeamIdRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ranking'
     | '/relatorio-geral'
+    | '/reset-password'
     | '/relatorio/$teamId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ranking'
     | '/relatorio-geral'
+    | '/reset-password'
     | '/relatorio/$teamId'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/ranking'
     | '/relatorio-geral'
+    | '/reset-password'
     | '/relatorio/$teamId'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   RankingRoute: typeof RankingRoute
   RelatorioGeralRoute: typeof RelatorioGeralRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RelatorioTeamIdRoute: typeof RelatorioTeamIdRoute
 }
 
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RelatorioGeralRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/relatorio/$teamId': {
       id: '/relatorio/$teamId'
       path: '/relatorio/$teamId'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   RankingRoute: RankingRoute,
   RelatorioGeralRoute: RelatorioGeralRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RelatorioTeamIdRoute: RelatorioTeamIdRoute,
 }
 export const routeTree = rootRouteImport
