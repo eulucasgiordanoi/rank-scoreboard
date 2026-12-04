@@ -8,7 +8,17 @@ import {
 import { NavBar } from "@/components/site-chrome";
 import { useAuth } from "@/hooks/use-auth";
 import { useLiveData } from "@/hooks/use-live-data";
+import { pdfToActivityLines } from "@/lib/pdf-lines";
 import { supabase } from "@/integrations/supabase/client";
+
+const ACTIVITY_LIST_KEY = "ranking:atividades";
+
+// Cada linha da lista é "Nome" ou "Nome;multiplicador" (aceita tabulação, ao colar do Excel).
+function parseActivityLine(line: string) {
+  const [name = "", mult = ""] = line.split(/[;\t]/).map((p) => p.trim().replace(/^"(.*)"$/, "$1"));
+  const value = parseFloat(mult.replace(/x$/i, "").replace(",", "."));
+  return { name, multiplier: Number.isFinite(value) && value !== 0 ? String(value) : "1" };
+}
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -27,6 +37,18 @@ function AdminPage() {
   const [multiplier, setMultiplier] = useState("1");
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [options, setOptions] = useState<string[]>([]);
+  const [editingList, setEditingList] = useState(false);
+  const [listDraft, setListDraft] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(ACTIVITY_LIST_KEY) ?? "[]");
+      if (Array.isArray(saved)) setOptions(saved.filter((o) => typeof o === "string"));
+    } catch {
+      // lista salva ilegível: começa vazia
+    }
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !user) navigate({ to: "/auth" });
@@ -44,6 +66,58 @@ function AdminPage() {
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2500);
+  };
+
+  const openListEditor = () => {
+    setListDraft(options.join("\n"));
+    setEditingList(true);
+  };
+
+  const handleListFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const bytes = await file.arrayBuffer();
+    if (/\.pdf$/i.test(file.name)) {
+      try {
+        const lines = await pdfToActivityLines(bytes);
+        if (!lines) {
+          showToast("PDF sem texto (é imagem ou digitalização)");
+          return;
+        }
+        setListDraft(lines);
+        showToast("PDF carregado. Confira e salve a lista");
+      } catch {
+        showToast("Não foi possível ler o PDF");
+      }
+      return;
+    }
+    let text: string;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      text = new TextDecoder("windows-1252").decode(bytes); // CSV salvo pelo Excel
+    }
+    if (text.startsWith("PK") || text.includes("\0")) {
+      showToast("Envie um arquivo .pdf, .csv ou .txt");
+      return;
+    }
+    setListDraft(text.replace(/\r/g, ""));
+    showToast("Arquivo carregado. Confira e salve a lista");
+  };
+
+  const saveList = () => {
+    const next = [...new Set(listDraft.split("\n").map((l) => l.trim()).filter(Boolean))];
+    try {
+      localStorage.setItem(ACTIVITY_LIST_KEY, JSON.stringify(next));
+    } catch {
+      showToast("Não foi possível salvar a lista");
+      return;
+    }
+    setOptions(next);
+    if (!next.some((l) => parseActivityLine(l).name === activity)) setActivity("");
+    setEditingList(false);
+    showToast("Lista salva");
   };
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -232,16 +306,73 @@ function AdminPage() {
           <h2 className="font-display text-2xl text-foreground">Registrar atividade</h2>
           <p className="text-sm text-muted-foreground mt-1">Use valores positivos ou negativos. Cada lançamento entra no relatório da equipe.</p>
           <form onSubmit={handleAdd} className="mt-6 space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-start gap-4">
               <div>
                 <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Nome da atividade</label>
-                <input
-                  type="text"
-                  value={activity}
-                  onChange={(e) => setActivity(e.target.value)}
-                  placeholder="Ex: Desafio de Criatividade"
-                  className="w-full bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
-                />
+                {options.length > 0 ? (
+                  <select
+                    value={activity}
+                    onChange={(e) => {
+                      setActivity(e.target.value);
+                      const found = options
+                        .map(parseActivityLine)
+                        .find((o) => o.name === e.target.value);
+                      setMultiplier(found?.multiplier ?? "1");
+                    }}
+                    required
+                    className="w-full bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground focus:outline-none focus:border-primary [&>option]:bg-card"
+                  >
+                    <option value="">Selecione a atividade</option>
+                    {options.map(parseActivityLine).map((o, i) => (
+                      <option key={i} value={o.name}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={activity}
+                    onChange={(e) => setActivity(e.target.value)}
+                    placeholder="Ex: Desafio de Criatividade"
+                    className="w-full bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={editingList ? () => setEditingList(false) : openListEditor}
+                  className="mt-2 text-xs uppercase tracking-widest text-primary hover:underline"
+                >
+                  {editingList ? "Cancelar" : "Configurar lista"}
+                </button>
+                {editingList && (
+                  <div className="mt-3 space-y-3">
+                    <label className="inline-block px-4 py-2 rounded-full border border-border text-xs uppercase tracking-widest text-foreground hover:bg-secondary/60 transition-colors cursor-pointer">
+                      Enviar arquivo (.pdf, .csv ou .txt)
+                      <input
+                        type="file"
+                        accept=".pdf,.csv,.txt"
+                        onChange={handleListFile}
+                        className="hidden"
+                      />
+                    </label>
+                    <textarea
+                      value={listDraft}
+                      onChange={(e) => setListDraft(e.target.value)}
+                      rows={8}
+                      aria-label="Lista de atividades"
+                      placeholder={"Uma por linha: Nome;multiplicador\nDesafio de Criatividade;2"}
+                      className="w-full bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={saveList}
+                      className="px-4 py-2 rounded-full border border-primary/40 text-sm text-primary hover:bg-primary/10 transition-colors"
+                    >
+                      Salvar lista
+                    </button>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Multiplicador</label>
