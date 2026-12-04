@@ -9,38 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RelatorioGeralRouteImport } from './routes/relatorio-geral'
-import { Route as RankingRouteImport } from './routes/ranking'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ApresentacaoCompletaRouteImport } from './routes/apresentacao-completa'
-import { Route as ApresentacaoRouteImport } from './routes/apresentacao'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ApresentacaoRouteImport } from './routes/apresentacao'
+import { Route as ApresentacaoCompletaRouteImport } from './routes/apresentacao-completa'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as RankingRouteImport } from './routes/ranking'
+import { Route as RelatorioGeralRouteImport } from './routes/relatorio-geral'
 import { Route as RelatorioTeamIdRouteImport } from './routes/relatorio.$teamId'
 
-const RelatorioGeralRoute = RelatorioGeralRouteImport.update({
-  id: '/relatorio-geral',
-  path: '/relatorio-geral',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RankingRoute = RankingRouteImport.update({
-  id: '/ranking',
-  path: '/ranking',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApresentacaoCompletaRoute = ApresentacaoCompletaRouteImport.update({
-  id: '/apresentacao-completa',
-  path: '/apresentacao-completa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApresentacaoRoute = ApresentacaoRouteImport.update({
-  id: '/apresentacao',
-  path: '/apresentacao',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -48,9 +28,29 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ApresentacaoRoute = ApresentacaoRouteImport.update({
+  id: '/apresentacao',
+  path: '/apresentacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApresentacaoCompletaRoute = ApresentacaoCompletaRouteImport.update({
+  id: '/apresentacao-completa',
+  path: '/apresentacao-completa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankingRoute = RankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelatorioGeralRoute = RelatorioGeralRouteImport.update({
+  id: '/relatorio-geral',
+  path: '/relatorio-geral',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatorioTeamIdRoute = RelatorioTeamIdRouteImport.update({
@@ -136,39 +136,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/relatorio-geral': {
-      id: '/relatorio-geral'
-      path: '/relatorio-geral'
-      fullPath: '/relatorio-geral'
-      preLoaderRoute: typeof RelatorioGeralRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ranking': {
-      id: '/ranking'
-      path: '/ranking'
-      fullPath: '/ranking'
-      preLoaderRoute: typeof RankingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apresentacao-completa': {
-      id: '/apresentacao-completa'
-      path: '/apresentacao-completa'
-      fullPath: '/apresentacao-completa'
-      preLoaderRoute: typeof ApresentacaoCompletaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apresentacao': {
-      id: '/apresentacao'
-      path: '/apresentacao'
-      fullPath: '/apresentacao'
-      preLoaderRoute: typeof ApresentacaoRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -178,11 +150,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/apresentacao': {
+      id: '/apresentacao'
+      path: '/apresentacao'
+      fullPath: '/apresentacao'
+      preLoaderRoute: typeof ApresentacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apresentacao-completa': {
+      id: '/apresentacao-completa'
+      path: '/apresentacao-completa'
+      fullPath: '/apresentacao-completa'
+      preLoaderRoute: typeof ApresentacaoCompletaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ranking': {
+      id: '/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relatorio-geral': {
+      id: '/relatorio-geral'
+      path: '/relatorio-geral'
+      fullPath: '/relatorio-geral'
+      preLoaderRoute: typeof RelatorioGeralRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorio/$teamId': {
