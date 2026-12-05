@@ -7,11 +7,12 @@ import {
 } from "@/lib/teams";
 import { NavBar } from "@/components/site-chrome";
 import { useAuth } from "@/hooks/use-auth";
+import { DEFAULT_CRITERIA } from "@/lib/criteria";
 import { useLiveData } from "@/hooks/use-live-data";
 import { pdfToActivityLines } from "@/lib/pdf-lines";
 import { supabase } from "@/integrations/supabase/client";
 
-const ACTIVITY_LIST_KEY = "ranking:atividades";
+const ACTIVITY_LIST_KEY = "ranking:criterios";
 
 // Cada linha da lista é "Nome" ou "Nome;multiplicador" (aceita tabulação, ao colar do Excel).
 function parseActivityLine(line: string) {
@@ -37,16 +38,16 @@ function AdminPage() {
   const [multiplier, setMultiplier] = useState("1");
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [options, setOptions] = useState<string[]>([]);
+  const [options, setOptions] = useState<string[]>(DEFAULT_CRITERIA);
   const [editingList, setEditingList] = useState(false);
   const [listDraft, setListDraft] = useState("");
 
   useEffect(() => {
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(ACTIVITY_LIST_KEY) ?? "[]");
+      const saved: unknown = JSON.parse(localStorage.getItem(ACTIVITY_LIST_KEY) ?? "null");
       if (Array.isArray(saved)) setOptions(saved.filter((o) => typeof o === "string"));
     } catch {
-      // lista salva ilegível: começa vazia
+      // lista salva ilegível: mantém os critérios oficiais
     }
   }, []);
 
@@ -67,6 +68,12 @@ function AdminPage() {
     setToast(msg);
     setTimeout(() => setToast(null), 2500);
   };
+
+  // atividade escolhida na lista e que já tem valor definido
+  const fixedValue = options
+    .filter((l) => /[;\t]/.test(l))
+    .map(parseActivityLine)
+    .some((o) => o.name === activity);
 
   const openListEditor = () => {
     setListDraft(options.join("\n"));
@@ -375,7 +382,9 @@ function AdminPage() {
                 )}
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">Multiplicador</label>
+                <label className="block text-xs uppercase tracking-widest text-muted-foreground mb-2">
+                  {fixedValue ? "Pontos por unidade" : "Multiplicador"}
+                </label>
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
@@ -385,7 +394,7 @@ function AdminPage() {
                     placeholder="1"
                     className="w-28 bg-background/60 border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary text-center font-display text-lg"
                   />
-                  <div className="flex gap-1">
+                  <div className={fixedValue ? "hidden" : "flex gap-1"}>
                     {["1", "2", "3", "5"].map((m) => (
                       <button
                         key={m}
@@ -404,6 +413,12 @@ function AdminPage() {
                 </div>
               </div>
             </div>
+            {fixedValue && (
+              <p className="text-sm text-muted-foreground">
+                Digite a quantidade em cada equipe: os pontos são calculados automaticamente (
+                {multiplier} por unidade).
+              </p>
+            )}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {TEAMS.map((t) => (
                 <div key={t.id}>
